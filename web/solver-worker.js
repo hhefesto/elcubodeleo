@@ -1,4 +1,4 @@
-// El cubo de Edgar's solver on the visitor's device: one Web Worker, a thin
+// El cubo de Leo's solver on the visitor's device: one Web Worker, a thin
 // shim around Dev.bend (dev.mjs), which does the thinking. solver.js sends
 // {sab} once (the tables, shared by every worker), then jobs {id, op, ...};
 // each is answered {id, out}: Dev.bend's answer as it gives it.

@@ -1,4 +1,4 @@
-// El cubo de Edgar's "Solve it your way": the ways people solve a cube (CFOP,
+// El cubo de Leo's "Solve it your way": the ways people solve a cube (CFOP,
 // CFOP with a four-look last layer, the beginner's), worked out on the
 // visitor's device by Ways.bend (ways.mjs), in a Web Worker of its own so the
 // page never waits on it. A thin shim: the tables (2^20 words, under a second)

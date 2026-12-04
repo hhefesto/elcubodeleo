@@ -3,7 +3,7 @@ import ../bend-frp/Frp.bend as F
 import ../bend-frp/Web.bend as W
 import ../Cube.bend as C
 
-# El cubo de Edgar: the page. A bend-frp app (Web.bend): every state is a
+# El cubo de Leo: the page. A bend-frp app (Web.bend): every state is a
 # fold of the page's inputs, and the view a function of the state.
 #
 # The cube itself lives here, as Cube.bend's group element: a turn is shown by
@@ -1158,7 +1158,7 @@ def handoff(+on: Bool, +pos: List<&2, U32>) -> W.Html:
     W.el("div", [W.cls("handoff"), W.Prop{"role", "note"}],
       [W.el("p", [], [W.text("This device could not prove a shortest way in time. A bigger one (a laptop, or an iPad) may: open this link there, and it solves the same cube.")]),
        W.el("p", [W.cls("handoff-row")],
-         [W.el("a", [W.Prop{"id", "handoff-link"}, W.Prop{"href", path}], [W.text("elcubodeedgar.hhefesto.dev" ++ path)]),
+         [W.el("a", [W.Prop{"id", "handoff-link"}, W.Prop{"href", path}], [W.text("elcubodeleo.hhefesto.dev" ++ path)]),
           W.el("button", [W.Prop{"id", "copy"}, W.cls("btn"), W.On{"click", "copy"}], [W.text("Copy the link")])])]),
     W.el("div", [W.cls("handoff none")], []))
 

@@ -1,4 +1,4 @@
-// El cubo de Edgar's solver on the visitor's device: the thin JS around it.
+// El cubo de Leo's solver on the visitor's device: the thin JS around it.
 // Web Workers, one per core (navigator.hardwareConcurrency), each running
 // Dev.bend (solver-worker.js); Sched.bend decides what they do and what the
 // page is told. This file only starts the workers, puts the tables into one

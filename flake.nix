@@ -1,5 +1,5 @@
 {
-  description = "El cubo de Edgar, a Rubik's cube: an optimal solver in Bend, its laws, and a bend-frp page with a three.js cube";
+  description = "El cubo de Leo, a Rubik's cube: an optimal solver in Bend, its laws, and a bend-frp page with a three.js cube";
 
   # bend-frp brings the pinned Bend (2.0.39, with BendTT for --verdict) and
   # the web layer the page is written in

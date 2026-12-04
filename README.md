@@ -1,6 +1,6 @@
-# El cubo de Edgar
+# El cubo de Leo
 
-Edgar's Rubik's cube, https://elcubodeedgar.hhefesto.dev: scramble a cube in
+Leo's Rubik's cube, https://elcubodeleo.hhefesto.dev: scramble a cube in
 3D, or turn its faces yourself, and step through its optimal solution, one
 animated turn at a time.
 

@@ -1,5 +1,5 @@
 [Unit]
-Description=El cubo de Edgar: the watchdog, every 30 s
+Description=El cubo de Leo: the watchdog, every 30 s
 
 [Timer]
 OnBootSec=2min

@@ -1,4 +1,4 @@
-// El cubo de Edgar's solver on the visitor's device, in a Web Worker: a thin
+// El cubo de Leo's solver on the visitor's device, in a Web Worker: a thin
 // shim around probe/Local.bend (compiled to local.js), which does the thinking.
 // The page sends {tables: URL} once, then {id, s} for a cube (moves from
 // solved, "3.10.17"); this answers {kind: "ready"}, then for each cube a

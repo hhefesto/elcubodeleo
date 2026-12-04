@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The site as xty serves it (enc's elcubodeedgar.hhefesto.dev vhost: static
+# The site as xty serves it (enc's elcubodeleo.hhefesto.dev vhost: static
 # files, the COOP/COEP headers SharedArrayBuffer needs, the tables sent as
 # brotli; no /api/: the site asks no server), on 127.0.0.1:PORT, with a user's
 # nginx, for tests. A thin shim: writes the config, runs nginx in the

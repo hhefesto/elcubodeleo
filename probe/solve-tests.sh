@@ -6,7 +6,7 @@
 #   probe/solve-tests.sh BASE CHECK
 #
 # BASE: the solve URL up to its query, "http://127.0.0.1:28095/solve" (the
-# solver) or "https://elcubodeedgar.hhefesto.dev/api/solve" (the site).
+# solver) or "https://elcubodeleo.hhefesto.dev/api/solve" (the site).
 # Each test uses its own visitor name, so it cancels nothing of anyone's.
 set -u
 BASE=$1
