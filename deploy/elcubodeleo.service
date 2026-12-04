@@ -1,15 +1,15 @@
-# El cubo de Leo (~/src/elcubodeedgar, Server.bend): the page's files and
-# the way to the solver (elcubodeedgar-solver.service, 127.0.0.1:8095) on
+# El cubo de Leo (~/src/elcubodeleo, Server.bend): the page's files and
+# the way to the solver (elcubodeleo-solver.service, 127.0.0.1:8095) on
 # 127.0.0.1:8093, from the repo's `nix build` (result). It solves nothing
 # itself, so it answers at once. xty serves it as
-# https://elcubodeleo.hhefesto.dev through elcubodeedgar-tunnel. No resource
+# https://elcubodeleo.hhefesto.dev through elcubodeedgar-tunnel (its name on delfos, unchanged). No resource
 # limits: the user, 11-15, "use the whole of delfos, do not add limits".
 [Unit]
 Description=El cubo de Leo: the page, and the way to the solver, on 127.0.0.1:8093
 After=network.target
 
 [Service]
-ExecStart=%h/src/elcubodeedgar/result/bin/elcubodeedgar 8093
+ExecStart=%h/src/elcubodeleo/result/bin/elcubodeleo 8093
 Restart=always
 RestartSec=2
 

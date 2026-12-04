@@ -5,4 +5,4 @@ Description=El cubo de Leo: restart the server or the solver if it stops answeri
 
 [Service]
 Type=oneshot
-ExecStart=%h/src/elcubodeedgar/result-watchdog/bin/elcubodeedgar-watchdog
+ExecStart=%h/src/elcubodeleo/result-watchdog/bin/elcubodeleo-watchdog

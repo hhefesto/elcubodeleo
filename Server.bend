@@ -14,7 +14,7 @@ import ./Cube.bend as C
 #   GET /<name>                the file <www>/<name> (/ is index.html)
 #
 # It solves nothing itself: the solver is a process of its own (Worker.bend,
-# cube-solver, on 127.0.0.1:8095, elcubodeedgar-solver.service), so the page
+# cube-solver, on 127.0.0.1:8095, elcubodeleo-solver.service), so the page
 # and its files answer at once whatever the solver is doing. A solve is
 # handed to it with who asks (the page's own name for itself, else the
 # visitor's address), so a page's new cube cancels its old one, and the same
@@ -295,7 +295,7 @@ def hs.kill.done(r: Result<&1, &1, U32 & String, U32 & (String & String)>) -> IO
 def hs.kill() -> IO(Unit):
   do IO<Unit>:
     IO.print("the solver did not answer in time: restarting it")
-    r : Result<&1, &1, U32 & String, U32 & (String & String)> <- Process.run("/run/current-system/sw/bin/systemctl", ["--user", "restart", "elcubodeedgar-solver.service"], "", 4096, 20000)
+    r : Result<&1, &1, U32 & String, U32 & (String & String)> <- Process.run("/run/current-system/sw/bin/systemctl", ["--user", "restart", "elcubodeleo-solver.service"], "", 4096, 20000)
     hs.kill.done(r)
 
 def hs.relay(s: Socket, m: Maybe<&1, String>) -> IO(Unit):

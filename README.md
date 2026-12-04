@@ -118,8 +118,8 @@ code:
 
 ```
 nix build .#www           # the site: the page, dev.mjs, the workers' JS, t/ (the tables), tables.json
-nix build                 # delfos's page server: result/bin/elcubodeedgar [PORT]
-nix build .#solver        # delfos's solver and its tables: elcubodeedgar-solver [PORT]
+nix build                 # delfos's page server: result/bin/elcubodeleo [PORT]
+nix build .#solver        # delfos's solver and its tables: elcubodeleo-solver [PORT]
 nix flake check           # the proofs (and BendTT's verdict), the camera's and the ways' laws, every module, the 3D turns
 ```
 

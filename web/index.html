@@ -757,8 +757,11 @@ globalThis.bendFrp = {
   // "off" sets; it answers the setting
   limit: (v) => {
     try {
-      if (v === "on" || v === "off") localStorage.setItem("edgar-no-limit", v === "on" ? "1" : "0");
-      return localStorage.getItem("edgar-no-limit") === "1" ? "on" : "off";
+      // the key was "edgar-no-limit" before the rename; a saved setting moves over once
+      const old = localStorage.getItem("edgar-no-limit");
+      if (old !== null) { if (localStorage.getItem("leo-no-limit") === null) localStorage.setItem("leo-no-limit", old); localStorage.removeItem("edgar-no-limit"); }
+      if (v === "on" || v === "off") localStorage.setItem("leo-no-limit", v === "on" ? "1" : "0");
+      return localStorage.getItem("leo-no-limit") === "1" ? "on" : "off";
     } catch {
       return v === "on" ? "on" : "off";
     }

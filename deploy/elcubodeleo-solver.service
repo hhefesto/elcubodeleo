@@ -1,8 +1,8 @@
-# El cubo de Leo's solver (~/src/elcubodeedgar, Worker.bend) on
-# 127.0.0.1:8095: the page's server (elcubodeedgar.service) hands it the
+# El cubo de Leo's solver (~/src/elcubodeleo, Worker.bend) on
+# 127.0.0.1:8095: the page's server (elcubodeleo.service) hands it the
 # cubes. It reads its tables (3.6 GB) at start, about 40 s; it answers
 # /health at once. The server kills it (systemctl restart) if it ever holds
-# an answer past 95 s, and elcubodeedgar-watchdog.timer if /health stops
+# an answer past 95 s, and elcubodeleo-watchdog.timer if /health stops
 # answering. No resource limits: the user, 11-15, "use the whole of delfos,
 # do not add limits".
 [Unit]
@@ -10,7 +10,7 @@ Description=El cubo de Leo: the solver on 127.0.0.1:8095
 After=network.target
 
 [Service]
-ExecStart=%h/src/elcubodeedgar/result-solver/bin/elcubodeedgar-solver 8095
+ExecStart=%h/src/elcubodeleo/result-solver/bin/elcubodeleo-solver 8095
 Restart=always
 RestartSec=3
 

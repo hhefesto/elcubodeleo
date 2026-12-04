@@ -92,7 +92,7 @@
       # (web/App.bend imports ../bend-frp/Web.bend) and bend on PATH
       inSourceOf =
         s: pkgs: name: inputs: script:
-        pkgs.runCommandCC "elcubodeedgar-${name}"
+        pkgs.runCommandCC "elcubodeleo-${name}"
           { nativeBuildInputs = [ bend-frp.packages.${pkgs.stdenv.hostPlatform.system}.bend ] ++ inputs; }
           ''
             export HOME=$TMPDIR BEND_NO_TELEMETRY=1
@@ -173,16 +173,16 @@
             cp web/solver-worker.js web/solver.js web/own.js web/sched.mjs web/ways-worker.js $out/
             cp -r ${dev-tables}/t ${dev-tables}/tables.json $out/
           '';
-          # `elcubodeedgar [PORT]` serves the page on 127.0.0.1:PORT (8093)
+          # `elcubodeleo [PORT]` serves the page on 127.0.0.1:PORT (8093)
           default = pkgs.writeShellApplication {
-            name = "elcubodeedgar";
+            name = "elcubodeleo";
             text = ''
               exec ${server}/bin/cube-server ${www} "''${1:-8093}"
             '';
           };
-          # `elcubodeedgar-solver [PORT]` solves on 127.0.0.1:PORT (8095)
+          # `elcubodeleo-solver [PORT]` solves on 127.0.0.1:PORT (8095)
           solver = pkgs.writeShellApplication {
-            name = "elcubodeedgar-solver";
+            name = "elcubodeleo-solver";
             text = ''
               exec ${solver-bin}/bin/cube-solver "''${1:-8095}" ${tables}/tables.bin
             '';
@@ -192,11 +192,11 @@
           # while it is not active (systemd restarts those) and for 2 minutes
           # after it starts (the solver reads its tables first, about 40 s)
           watchdog = pkgs.writeShellApplication {
-            name = "elcubodeedgar-watchdog";
+            name = "elcubodeleo-watchdog";
             runtimeInputs = [ pkgs.curl pkgs.coreutils ];
             text = ''
               systemctl=/run/current-system/sw/bin/systemctl
-              for unit in elcubodeedgar:8093 elcubodeedgar-solver:8095; do
+              for unit in elcubodeleo:8093 elcubodeleo-solver:8095; do
                 name=''${unit%%:*} port=''${unit##*:}
                 $systemctl --user is-active --quiet "$name.service" || continue
                 since=$(date -d "$($systemctl --user show "$name.service" -p ActiveEnterTimestamp --value)" +%s)
