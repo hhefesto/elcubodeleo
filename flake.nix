@@ -70,6 +70,7 @@
             ./Group.bend
             ./LAWS.bend
             ./PROOF.bend
+            ./ProofShards.bend
             ./FIT.bend
             ./ALGS.bend
             ./web/App.bend
@@ -107,6 +108,57 @@
             ${script}
           '';
       inSource = inSourceOf src;
+      # `bend PROOF.bend --verdict` is one process on one core: about 30
+      # minutes. ProofShards.bend splits LAWS.bend and PROOF.bend into this
+      # many shards, which hold every law once between them; each shard is a
+      # derivation of its own, so nix checks them all at once
+      proofShards = 16;
+      shardIds = map toString (nixpkgs.lib.range 1 proofShards);
+      proofChecksFor =
+        pkgs:
+        let
+          # the shards' LAWS.bend, PROOF.bend and names, and the split's own
+          # checks: every law of LAWS.bend in exactly one shard, and one
+          # shard is the two files as they are
+          shards = inSource pkgs "proof-shards" [ ] ''
+            export n=${toString proofShards}
+            seq 1 $n | xargs -P "$NIX_BUILD_CORES" -I{} sh -c '
+              mkdir -p $out/{} &&
+              bend ProofShards.bend LAWS.bend PROOF.bend $n {} laws > $out/{}/LAWS.bend &&
+              bend ProofShards.bend LAWS.bend PROOF.bend $n {} proof > $out/{}/PROOF.bend &&
+              bend ProofShards.bend LAWS.bend PROOF.bend $n {} names > $out/{}/names'
+            cat $out/*/names | sort > have
+            sed -n 's/^law \([^:]*\):.*/\1/p' LAWS.bend | sort > want
+            cmp have want || { echo "the shards do not hold each law of LAWS.bend once"; diff have want; exit 1; }
+            bend ProofShards.bend LAWS.bend PROOF.bend 1 1 laws | cmp - LAWS.bend
+            bend ProofShards.bend LAWS.bend PROOF.bend 1 1 proof | cmp - PROOF.bend
+            echo "$(wc -l < want) laws in $n shards"
+          '';
+          one =
+            i:
+            inSource pkgs "proofs-${i}" [ ] ''
+              cp ${shards}/${i}/LAWS.bend ${shards}/${i}/PROOF.bend .
+              echo "shard ${i}: $(tr '\n' ' ' < ${shards}/${i}/names)" > log
+              bend PROOF.bend --verdict 2>&1 | tee -a log
+              grep -q 'ALL PROOFS CHECK' log
+              cp log $out
+            '';
+          perShard = nixpkgs.lib.genAttrs (map (i: "proofs-${i}") shardIds) (
+            name: one (nixpkgs.lib.removePrefix "proofs-" name)
+          );
+        in
+        perShard
+        // {
+          proof-shards = shards;
+          # all the laws hold: every shard passed (Bend's checker, then
+          # BendTT's kernel)
+          proofs = pkgs.runCommand "elcubodeleo-proofs" { } ''
+            for i in ${nixpkgs.lib.concatMapStringsSep " " (i: perShard."proofs-${i}") shardIds}; do
+              grep -q 'ALL PROOFS CHECK' $i
+              cat $i >> $out
+            done
+          '';
+        };
     in
     {
       packages = each (
@@ -218,12 +270,9 @@
       );
 
       checks = each (
-        system: pkgs: {
-          # the laws hold: Bend's checker, then BendTT's kernel
-          proofs = inSource pkgs "proofs" [ ] ''
-            bend PROOF.bend --verdict 2>&1 | tee $out
-            grep -q 'ALL PROOFS CHECK' $out
-          '';
+        system: pkgs:
+        proofChecksFor pkgs
+        // {
           # the color-scheme laws of the camera (FIT.bend): Bend's checker
           # only, as BendTT's kernel runs out of fuel on them
           fit = inSource pkgs "fit" [ ] ''
@@ -239,13 +288,18 @@
           # the modules check (the servers and the table builder lean on IO
           # loops and shared arrays, @unsafe, so they are built, not checked:
           # packages.server, solver-bin, tables)
+          # (each module on a core of its own, at once)
           modules = inSource pkgs "modules" [ ] ''
-            for f in Cube.bend Coord.bend Search.bend Par.bend Solve.bend Sym.bend Kc.bend Opt.bend TwoPhase.bend Group.bend Guard.bend Lite.bend Kd.bend Scheme.bend Photo.bend Dev.bend Ways.bend web/Sched.bend web/I18n.bend web/App.bend; do
-              echo "== $f"
-              bend $f --check-only 2>&1 | tee log
-              grep -q 'ALL PROOFS CHECK' log
-              cat log >> $out
+            mods="Cube.bend Coord.bend Search.bend Par.bend Solve.bend Sym.bend Kc.bend Opt.bend TwoPhase.bend Group.bend Guard.bend Lite.bend Kd.bend Scheme.bend Photo.bend Dev.bend Ways.bend web/Sched.bend web/I18n.bend web/App.bend"
+            mkdir logs
+            printf '%s\n' $mods | xargs -P "$NIX_BUILD_CORES" -I{} sh -c 'bend {} --check-only > "logs/$(echo {} | tr / _).log" 2>&1' || true
+            for f in $mods; do
+              l="logs/$(echo $f | tr / _).log"
+              echo "== $f" >> $out
+              cat "$l" >> $out
+              grep -q 'ALL PROOFS CHECK' "$l" || { echo "$f:"; cat "$l"; exit 1; }
             done
+            cat $out
           '';
           # the page in Spanish (web/I18n.bend): its sentences come out as
           # they should (probe/I18nT.bend), and every piece of index.html

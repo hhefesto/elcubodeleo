@@ -155,7 +155,13 @@ A test checks examples; a proof covers every case, and a checker, a program
 much smaller than the one it checks, goes through it. In Bend a claim is a
 type (a `law`) and its proof a program of that type: `bend PROOF.bend`
 accepts it only if the proof is right, and `bend PROOF.bend --verdict` has
-BendTT's kernel check it again (the flake's check `proofs`). A cube is
+BendTT's kernel check it again (the flake's check `proofs`). That run is
+one process on one core, about 30 minutes, so the flake splits the laws
+into 16 shards (`ProofShards.bend`: each law in exactly one shard, with
+the proof and the helper defs above it) and checks each shard as a
+derivation of its own (`proofs-1` ... `proofs-16`), all at once: about 6
+minutes on olimpo, bounded by its slowest law, `opposite_commute` (about
+3.5 minutes alone). A cube is
 finite, so most proofs here are by computation: a case for each face (and
 turn) where both sides compute to the same cube, closed by `{==}`.
 
