@@ -11,7 +11,11 @@
 // solves it as any other. What it says names faces by the visitor's cube's
 // colors (web/colors.js, Scheme.bend's sc.say); after four photos, Dev.bend
 // also says if the cube's colors are another layout than the page's (dv.fit:
-// the Japanese one, say), and the panel offers it.
+// the Japanese one, say), and the panel offers it. All it says, it says in
+// the page's language (web/prefs.js's T, I18n.bend), and again in the other
+// when the language changes.
+import { T, prefs } from "./prefs.js";
+
 const FACES = "URFDLB";
 const SOLVED = [...FACES].map((f) => f.repeat(9)).join("");
 // where face f's sticker i sits on the net (12 x 9 cells): U above F, then
@@ -31,11 +35,14 @@ export function ownCube({ solver, go, colors }) {
   const dev = async () => (D ??= (await import(new URL("dev.mjs", document.baseURI).href)).default);
   // what the panel says: by the camera's buttons while the camera is on
   const camMsg = document.getElementById("own-cam-msg");
+  // (in English as made, kept to say again in another language)
+  let saying = null;
   const say = (t, bad) => {
     const m = cam.hidden ? msg : camMsg;
     for (const e of [msg, camMsg]) e.textContent = "";
-    m.textContent = t;
+    m.textContent = T(t);
     m.classList.toggle("bad", !!bad);
+    saying = { m, t };
   };
 
   // the net
@@ -48,7 +55,6 @@ export function ownCube({ solver, go, colors }) {
     b.className = "own-st" + (i === 4 ? " center" : "");
     b.style.gridRow = String(AT[f][0] + Math.floor(i / 3) + 1);
     b.style.gridColumn = String(AT[f][1] + (i % 3) + 1);
-    b.setAttribute("aria-label", `${f} face, sticker ${i + 1}${i === 4 ? " (the center, fixed)" : ""}`);
     if (i !== 4)
       b.addEventListener("click", () => {
         stickers[k] = brush;
@@ -57,6 +63,12 @@ export function ownCube({ solver, go, colors }) {
     net.appendChild(b);
     cells.push(b);
   }
+  const labels = () =>
+    cells.forEach((b, k) => {
+      const i = k % 9;
+      b.setAttribute("aria-label", T(`${FACES[Math.floor(k / 9)]} face, sticker ${i + 1}${i === 4 ? " (the center, fixed)" : ""}`));
+    });
+  labels();
   const draw = () => cells.forEach((b, k) => (b.dataset.face = stickers[k]));
   for (const p of document.querySelectorAll("#own-pal button"))
     p.addEventListener("click", () => {
@@ -197,7 +209,7 @@ export function ownCube({ solver, go, colors }) {
   const sayHold = (t) => {
     const m = t.match(/^(.*?)\s*\((.*)\)\.?$/);
     const main = m ? m[1].replace(/[,.]?$/, ".") : t;
-    const names = colors.now().names;
+    const names = colors.now().names.map(T);
     holdText.replaceChildren(
       ...main.split(new RegExp(`\\b(${names.join("|")})\\b`)).map((w, i) => {
         if (i % 2 === 0) return document.createTextNode(w);
@@ -217,7 +229,7 @@ export function ownCube({ solver, go, colors }) {
       b.classList.toggle("done", !!shots[k]);
       b.classList.toggle("now", k === at);
       b.style.setProperty("--c", `var(--${poses[k][0]})`);
-      b.setAttribute("aria-label", `photo ${k + 1}, the ${NAME[poses[k][0]]} face${shots[k] ? ", taken: tap to take it again" : ""}`);
+      b.setAttribute("aria-label", T(`photo ${k + 1}, the ${NAME[poses[k][0]]} face${shots[k] ? ", taken: tap to take it again" : ""}`));
       if (seen[k]) rgb(seen[k]).forEach((c, i) => (b.querySelectorAll(".th i")[i].style.background = c));
     });
 
@@ -227,12 +239,18 @@ export function ownCube({ solver, go, colors }) {
     at = k;
     held = null;
     keepBtn.hidden = true;
-    kText.textContent = `Photo ${k + 1} of 6 · the ${NAME[poses[k][0]]} face`;
-    sayHold(said(d["dv.hold"](k)));
+    texts();
     drawPose(k);
     dots[4].style.setProperty("--ring", `var(--${poses[k][0]})`);
-    shotBtn.textContent = shots[k] ? `Take photo ${k + 1} again` : `Take photo ${k + 1}`;
     backBtn.disabled = k === 0;
+  };
+  // what the camera's panel says for photo at (D loaded): which photo, how
+  // to hold the cube, the button, the steps
+  const texts = () => {
+    const k = at;
+    kText.textContent = T(`Photo ${k + 1} of 6 · the ${NAME[poses[k][0]]} face`);
+    sayHold(T(said(D["dv.hold"](k))));
+    if (fitThen === null) shotBtn.textContent = T(shots[k] ? `Take photo ${k + 1} again` : `Take photo ${k + 1}`);
     drawSteps();
   };
 
@@ -362,21 +380,25 @@ export function ownCube({ solver, go, colors }) {
     return p < 5 ? p : null;
   };
   // offered: that scheme, or the page's kept; the photos stay either way
-  const offer = async (p, next) => {
-    const s = await colors.ready();
+  // what the offer says (the scheme p's colors, or the page's)
+  const fitTexts = (s, p) => {
     const now = colors.now().name;
     const name = s["sc.name.of"](String(p));
     fitText.replaceChildren(
-      Object.assign(document.createElement("b"), { textContent: `Your cube looks like it has the ${name} colors, not the ${now} ones. ` }),
-      document.createTextNode(s["sc.about.of"](String(p)) + " Your photos stay as they are."),
+      Object.assign(document.createElement("b"), { textContent: T(`Your cube looks like it has the ${name} colors, not the ${now} ones. `) }),
+      document.createTextNode(T(s["sc.about.of"](String(p)) + " Your photos stay as they are.")),
     );
-    fitYes.textContent = `Use the ${name} colors`;
-    fitNo.textContent = `Keep ${now}`;
+    fitYes.textContent = T(`Use the ${name} colors`);
+    fitNo.textContent = T(`Keep ${now}`);
+    shotBtn.textContent = T("First, your cube's colors");
+  };
+  const offer = async (p, next) => {
+    const s = await colors.ready();
+    fitTexts(s, p);
     fitYes.dataset.p = String(p);
     fitThen = next ?? -1;
     fitBox.hidden = false;
     shotBtn.disabled = true;
-    shotBtn.textContent = "First, your cube's colors";
     drawSteps();
     say("");
     fitYes.focus({ preventScroll: true });
@@ -458,5 +480,12 @@ export function ownCube({ solver, go, colors }) {
     }
   });
   dlg.addEventListener("close", stop);
+  // another language: all the panel says, said again in it
+  prefs.onLang(async () => {
+    labels();
+    if (saying?.m.textContent) saying.m.textContent = T(saying.t);
+    if (stream && poses && D) texts();
+    if (fitThen !== null) fitTexts(await colors.ready(), Number(fitYes.dataset.p));
+  });
   return { open: () => dlg.showModal() };
 }

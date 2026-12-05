@@ -73,6 +73,9 @@
             ./FIT.bend
             ./ALGS.bend
             ./web/App.bend
+            ./web/I18n.bend
+            ./web/prefs.js
+            ./probe/I18nT.bend
             ./web/index.html
             ./web/cube3d.js
             ./web/geom.js
@@ -237,12 +240,26 @@
           # loops and shared arrays, @unsafe, so they are built, not checked:
           # packages.server, solver-bin, tables)
           modules = inSource pkgs "modules" [ ] ''
-            for f in Cube.bend Coord.bend Search.bend Par.bend Solve.bend Sym.bend Kc.bend Opt.bend TwoPhase.bend Group.bend Guard.bend Lite.bend Kd.bend Scheme.bend Photo.bend Dev.bend Ways.bend web/Sched.bend web/App.bend; do
+            for f in Cube.bend Coord.bend Search.bend Par.bend Solve.bend Sym.bend Kc.bend Opt.bend TwoPhase.bend Group.bend Guard.bend Lite.bend Kd.bend Scheme.bend Photo.bend Dev.bend Ways.bend web/Sched.bend web/I18n.bend web/App.bend; do
               echo "== $f"
               bend $f --check-only 2>&1 | tee log
               grep -q 'ALL PROOFS CHECK' log
               cat log >> $out
             done
+          '';
+          # the page in Spanish (web/I18n.bend): its sentences come out as
+          # they should (probe/I18nT.bend), and every piece of index.html
+          # marked data-t or data-ta has its Spanish
+          i18n = inSource pkgs "i18n" [ ] ''
+            bend probe/I18nT.bend > out
+            cat out
+            if grep -q '^FAIL' out; then echo "a sentence comes out wrong in Spanish"; exit 1; fi
+            sed -n '/^keys:$/,$p' out | tail -n +2 | sort -u > have
+            grep -o 'data-ta\?="[^"]*"' web/index.html | sed 's/^[^"]*"//; s/"$//' | sort -u > need
+            missing=$(comm -23 need have)
+            if [ -n "$missing" ]; then echo "no Spanish in web/I18n.bend for: $missing"; exit 1; fi
+            echo "$(wc -l < need) keys, all in Spanish" | tee -a out
+            cp out $out
           '';
           # the 3D view turns stickers as Cube.bend does, for every move
           turns = inSource pkgs "turns" [ pkgs.nodejs ] ''

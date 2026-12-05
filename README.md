@@ -97,6 +97,17 @@ On the visitor's device:
   average, four-look 66.0, beginner's 134.1), `probe/ways.sh` drives the
   page, and `ALGS.bend` has the algorithms' laws (each keeps what its step
   keeps; Bend's checker, as BendTT's kernel runs out of fuel on them).
+- English or Spanish, light or dark (the two buttons in the top right
+  corner; at first the browser's language and the device's
+  `prefers-color-scheme`; kept on the device). `web/I18n.bend` holds the
+  Spanish: index.html's text by its `data-t` keys, and the sentences the
+  page makes as it goes (App.bend's, own.js's, colors.js's, and what
+  Guard.bend, Scheme.bend, Photo.bend and Ways.bend say) as English patterns
+  with holes and their Spanish, each hole said in Spanish in turn; App.bend's
+  view is the English one said in the page's language. `web/prefs.js` is the
+  thin JS that applies it, and the theme (CSS variables; the 3D cube's body
+  a shade lighter on the dark page). `probe/I18nT.bend` tries it (the
+  flake's `i18n` check, which also finds every `data-t` key in Spanish).
 
 Not used by the site (it asks no server; the user, 11-16: "I don't want
 Edgar's site to use delfos at all"): the first, server-side solver, kept as

@@ -334,5 +334,13 @@ export function cube3d(el) {
     if (document.hidden && anim) settle();
   });
 
-  return { paint, turn: turnMove, colors, show };
+  // the page's theme (web/prefs.js): on the dark page the cube's black body
+  // a shade lighter and its rim light brighter, so its edges stand out from
+  // the paper; the stickers' colors stay
+  const theme = (dark) => {
+    bodyMat.color.set(dark ? 0x2c2721 : 0x15120f);
+    rim.intensity = dark ? 2.2 : 1.1;
+  };
+
+  return { paint, turn: turnMove, colors, show, theme };
 }

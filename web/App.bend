@@ -2,6 +2,7 @@ import Base
 import ../bend-frp/Frp.bend as F
 import ../bend-frp/Web.bend as W
 import ../Cube.bend as C
+import ./I18n.bend as I
 
 # El cubo de Leo: the page. A bend-frp app (Web.bend): every state is a
 # fold of the page's inputs, and the view a function of the state.
@@ -51,7 +52,7 @@ type S is Data:
     +opt: Bool, +gen: U32, +wait: U32, +who: String,
     +ways: List<&2, Way>, +wg: U32, +way: U32, +pend: U32, +nl: Bool}
 
-def init() -> S:
+def init.s() -> S:
   S{C.cube.solved(), [], False{}, False{}, [], None{}, 0, False{}, "", False{}, True{}, 0, 0, "", [], 0, 0, 9, False{}}
 
 # a fresh page, known to the solver as who, the way picked kept
@@ -710,7 +711,7 @@ def on.again(+s: S, +g: U32) -> S & List<&2, W.Effect>:
 def on.start(+s: S, +seed: U32) -> S & List<&2, W.Effect>:
   match s:
     case S{cube, queue, busy, auto, pos, sol, step, asked, info, bad, opt, gen, wait, who, ways, wg, way, pend, nl}:
-      (S{cube, queue, busy, auto, pos, sol, step, asked, info, bad, opt, gen, wait, "w" ++ U32.show(seed), ways, wg, way, pend, nl}, [show.fx(C.cube.solved()), W.Route{"route"}, W.Host{"nl", "limit", "get"}])
+      (S{cube, queue, busy, auto, pos, sol, step, asked, info, bad, opt, gen, wait, "w" ++ U32.show(seed), ways, wg, way, pend, nl}, [show.fx(C.cube.solved()), W.Route{"route"}, W.Host{"nl", "limit", "get"}, W.Host{"lang", "lang", "get"}])
 
 # A link from another device: "/#m=3.10.17" (the fragment, so it never reaches
 # a server) is that position; it is shown and solved at once
@@ -1262,8 +1263,95 @@ def view.go(+s: S) -> W.Html:
          facts(s),
          W.el("p", [W.cls("scr")], [W.el("span", [W.cls("scr-k")], [W.text("position ")]), W.text(C.cube.show(pos))])])
 
+# The page's language
+# -------------------
+#
+# The user, 12-05: "add UI to translate the page". The page is made in
+# English, as above; P adds the language it is shown in ("en" or "es"),
+# which web/prefs.js tells through the host's "lang": as the page opens
+# (on.start asks), and again at each change. The view is the English one
+# with every text and every aria-label or title said in that language by
+# I18n.bend (i18n.tr); what the state holds, and so every decision above,
+# stays in English.
+type P is Data:
+  P{+lang: String, +s: S}
+
+def init() -> P:
+  P{"en", init.s()}
+
+def p.tag(+i: W.Input) -> String:
+  match i:
+    case W.Input{+at, +tag, +v}:
+      tag
+
+def p.lang(+i: W.Input) -> String:
+  match i:
+    case W.Input{+at, +tag, +v}:
+      Bool.pick(String, String.eq(v, "es"), "es", "en")
+
+def p.with(+lang: String, r: S & List<&2, W.Effect>) -> P & List<&2, W.Effect>:
+  (s2, fx) = r
+  (P{lang, s2}, fx)
+
+# "lang": the language is v ("es", else English); any other input, the page's
+def p.go(set: Bool, +lang: String, s: S, +i: W.Input) -> P & List<&2, W.Effect>:
+  match set:
+    case True{}:
+      (P{p.lang(i), s}, [])
+    case False{}:
+      p.with(lang, update(s, i))
+
+def p.in(+lang: String, s: S, +i: W.Input) -> P & List<&2, W.Effect>:
+  p.go(String.eq(p.tag(i), "lang"), lang, s, i)
+
+def p.update(p: P, i: W.Input) -> P & List<&2, W.Effect>:
+  match p:
+    case P{+lang, s}:
+      p.in(lang, s, i)
+
+# an attribute said in lang, if it is read out (aria-label, title)
+def tr.attr(+lang: String, +a: W.Attr) -> W.Attr:
+  match a:
+    case W.Prop{+n, +v}:
+      I.i18n.lz(W.Attr, Bool.or(String.eq(n, "aria-label"), String.eq(n, "title")),
+        u => W.Prop{n, I.i18n.tr(lang, v)},
+        u => W.Prop{n, v})
+    case x:
+      x
+
+def tr.attrs(+lang: String, as: List<&2, W.Attr>) -> List<&2, W.Attr>:
+  match as:
+    case Nil{}:
+      Nil{}
+    case Con{+a, t}:
+      tr.attr(lang, a) <> tr.attrs(lang, t)
+
+# a view's nodes, every text and read-out attribute said in lang
+def tr.hs(+lang: String, hs: List<&2, W.Html>) -> List<&2, W.Html>:
+  match hs:
+    case Nil{}:
+      Nil{}
+    case Con{W.HText{+s}, t}:
+      W.HText{I.i18n.tr(lang, s)} <> tr.hs(lang, t)
+    case Con{W.HNode{+tag, +key, attrs, kids}, t}:
+      W.HNode{tag, key, tr.attrs(lang, attrs), tr.hs(lang, kids)} <> tr.hs(lang, t)
+    case Con{W.HRaw{+tag, +key, attrs, +html}, t}:
+      W.HRaw{tag, key, attrs, html} <> tr.hs(lang, t)
+
+def tr.top(hs: List<&2, W.Html>) -> W.Html:
+  match hs:
+    case Con{h, t}:
+      h
+    case Nil{}:
+      W.HText{""}
+
+def p.view(p: P) -> W.Html:
+  match p:
+    case P{+lang, +s}:
+      I.i18n.lz(W.Html, String.eq(lang, "en"), u => view.go(s), u => tr.top(tr.hs(lang, [view.go(s)])))
+
 def view(s: S) -> W.Html:
   view.go(s)
 
-def step(s: S, i: W.Input) -> S & W.Out:
-  W.app.step(~S, ~update, ~view, s, i)
+def step(p: P, i: W.Input) -> P & W.Out:
+  W.app.step(~P, ~p.update, ~p.view, p, i)
